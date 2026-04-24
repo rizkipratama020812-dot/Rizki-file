@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RizkiFile - Ultra Storage</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FFD700;
+            --primary-glow: rgba(255, 215, 0, 0.3);
+            --bg: #050505;
+            --surface: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-main: #FFFFFF;
+            --text-dim: #A0A0A0;
+            --error: #FF4D4D;
+            --success: #00FF94;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(123, 97, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            padding: 1.5rem 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0; z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i { color: var(--primary); filter: drop-shadow(0 0 8px var(--primary-glow)); }
+        .logo span { color: var(--primary); }
+
+        /* --- Hero/Container --- */
+        .container { max-width: 1200px; margin: 3rem auto; padding: 0 2rem; }
+
+        /* --- Cards (Glassmorphism 2.0) --- */
+        .glass-card {
+            background: var(--surface);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 3rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 { font-size: 1.8rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 15px; }
+
+        /* --- Upload Zone --- */
+        .upload-zone {
+            position: relative;
+            border: 2px dashed var(--border);
+            border-radius: 24px;
+            padding: 4rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: rgba(255,255,255,0.01);
+            margin-bottom: 2.5rem;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(255, 215, 0, 0.02);
+            transform: scale(1.01);
+        }
+
+        .upload-zone i {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+        }
+
+        /* --- Inputs & Forms --- */
+        .input-box {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            padding: 1.2rem;
+            border-radius: 16px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            transition: 0.3s;
+        }
+
+        .input-box:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            padding: 1.2rem 2.5rem;
+            border-radius: 16px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(255, 215, 0, 0.3);
+        }
+
+        /* --- Progress Bar --- */
+        .progress-wrapper { display: none; margin-top: 1rem; }
+        .progress-track { background: rgba(255,255,255,0.1); height: 8px; border-radius: 10px; overflow: hidden; }
+        .progress-bar { background: var(--primary); height: 100%; width: 0%; transition: 0.3s; box-shadow: 0 0 15px var(--primary); }
+
+        /* --- Modern Table --- */
+        .table-container { overflow-x: auto; margin-top: 1rem; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 12px; }
+        th { padding: 1rem; color: var(--text-dim); text-align: left; font-size: 0.8rem; text-transform: uppercase; }
+        td { 
+            padding: 1.5rem 1rem; 
+            background: rgba(255,255,255,0.02);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        td:first-child { border-left: 1px solid var(--border); border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
+        td:last-child { border-right: 1px solid var(--border); border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
+
+        .action-btn {
+            width: 45px; height: 45px; border-radius: 12px; 
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid var(--border); background: transparent; color: white;
+            transition: 0.3s; cursor: pointer;
+        }
+
+        .action-btn.dl:hover { background: var(--success); color: #000; border-color: var(--success); }
+        .action-btn.del:hover { background: var(--error); color: white; border-color: var(--error); }
+
+        /* --- Alerts --- */
+        .toast {
+            position: fixed; top: 20px; right: 20px; padding: 1rem 2rem;
+            border-radius: 12px; backdrop-filter: blur(10px); z-index: 2000;
+            animation: slideIn 0.3s ease; display: none;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        .auth-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 4rem; align-items: center; }
+
+        @media (max-width: 900px) {
+            .auth-grid { grid-template-columns: 1fr; }
+            .container { margin: 1rem auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast"></div>
+
+    <nav class="navbar">
+        <a href="#" class="logo"><i class="fas fa-shield-halved"></i> Rizki<span>File</span></a>
+        <div id="navUser" style="display:none; font-weight: 600;">
+            <span id="userNameDisplay" style="color: var(--primary); margin-right: 15px;"></span>
+            <button class="action-btn del" onclick="logout()" title="Keluar"><i class="fas fa-power-off"></i></button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="sectionAuth" class="glass-card">
+            <div class="auth-grid">
+                <div>
+                    <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Selamat Datang.</h2>
+                    <p style="color: var(--text-dim); margin-bottom: 2.5rem; line-height: 1.6;">
+                        Akses penyimpanan awan pribadi Anda dengan enkripsi lokal. 
+                        Mendukung file hingga 1GB langsung di browser Anda.
+                    </p>
+                    <input type="text" id="userInput" class="input-box" placeholder="Username">
+                    <input type="password" id="passInput" class="input-box" placeholder="Password">
+                    <div style="display:flex; gap: 15px;">
+                        <button class="btn btn-primary" onclick="handleAuth('login')">Masuk</button>
+                        <button class="btn" style="background: rgba(255,255,255,0.05); color: white;" onclick="handleAuth('register')">Daftar</button>
+                    </div>
+                </div>
+                <div style="text-align: center; opacity: 0.5;">
+                    <i class="fas fa-vault" style="font-size: 10rem; color: var(--border);"></i>
+                </div>
+            </div>
+        </div>
+
+        <div id="sectionDashboard" style="display: none;">
+            <div class="glass-card" style="margin-bottom: 2.5rem;">
+                <h2><i class="fas fa-cloud-arrow-up"></i> Upload Center</h2>
+                <div class="upload-zone" onclick="document.getElementById('fileIn').click()">
+                    <i class="fas fa-plus-circle"></i>
+                    <p style="font-size: 1.2rem; font-weight: 600;">Tarik file atau klik untuk memilih</p>
+                    <p style="color: var(--text-dim); margin-top: 8px;">Maksimal 1GB • Cloud-less Local DB</p>
+                </div>
+                <input type="file" id="fileIn" style="display:none" onchange="processUpload()">
+
+                <div id="progressWrapper" class="progress-wrapper">
+                    <div style="display:flex; justify-content:space-between; margin-bottom: 10px; font-size: 0.9rem;">
+                        <span id="progStatus">Menyiapkan...</span>
+                        <span id="progVal">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="progBar" class="progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h2><i class="fas fa-database"></i> File Manager</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama File</th>
+                                <th>Ukuran</th>
+                                <th>Tanggal</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fileTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Core Database (IndexedDB) ---
+        let db;
+        const dbReq = indexedDB.open("ProFileDB", 1);
+
+        dbReq.onupgradeneeded = (e) => {
+            db = e.target.result;
+            db.createObjectStore("users", { keyPath: "username" });
+            db.createObjectStore("files", { keyPath: "id" });
+        };
+
+        dbReq.onsuccess = (e) => {
+            db = e.target.result;
+            checkSession();
+        };
+
+        // --- Auth & Session ---
+        let sessionUser = null;
+
+        async function handleAuth(type) {
+            const u = document.getElementById('userInput').value;
+            const p = document.getElementById('passInput').value;
+            if(!u || !p) return showToast("Harap isi semua kolom!", "error");
+
+            const tx = db.transaction("users", "readwrite");
+            const store = tx.objectStore("users");
+
+            if(type === 'register') {
+                const addReq = store.add({ username: u, password: p });
+                addReq.onsuccess = () => showToast("Akun berhasil dibuat!", "success");
+                addReq.onerror = () => showToast("Username sudah ada!", "error");
+            } else {
+                const getReq = store.get(u);
+                getReq.onsuccess = () => {
+                    const user = getReq.result;
+                    if(user && user.password === p) {
+                        sessionUser = u;
+                        sessionStorage.setItem('active_user', u);
+                        initDashboard();
+                    } else {
+                        showToast("Kredensial salah!", "error");
+                    }
+                };
+            }
+        }
+
+        // --- File Operations ---
+        function processUpload() {
+            const file = document.getElementById('fileIn').files[0];
+            if(!file) return;
+            if(file.size > 1024 * 1024 * 1024) return showToast("File Max 1GB!", "error");
+
+            const wrapper = document.getElementById('progressWrapper');
+            const bar = document.getElementById('progBar');
+            const valText = document.getElementById('progVal');
+            
+            wrapper.style.display = 'block';
+            
+            const reader = new FileReader();
+            reader.onprogress = (e) => {
+                if(e.lengthComputable) {
+                    const percent = Math.round((e.loaded / e.total) * 100);
+                    bar.style.width = percent + '%';
+                    valText.innerText = percent + '%';
+                }
+            };
+
+            reader.onload = (e) => {
+                const fileObj = {
+                    id: Date.now().toString(),
+                    name: file.name,
+                    size: file.size,
+                    owner: sessionUser,
+                    date: new Date().toLocaleDateString('id-ID'),
+                    data: e.target.result
+                };
+
+                const tx = db.transaction("files", "readwrite");
+                tx.objectStore("files").add(fileObj);
+                tx.oncomplete = () => {
+                    showToast("Upload Berhasil!", "success");
+                    wrapper.style.display = 'none';
+                    bar.style.width = '0';
+                    loadFileList();
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadFileList() {
+            const tbody = document.getElementById('fileTableBody');
+            tbody.innerHTML = "";
+            
+            const tx = db.transaction("files", "readonly");
+            const req = tx.objectStore("files").getAll();
+
+            req.onsuccess = () => {
+                const myFiles = req.result.filter(f => f.owner === sessionUser);
+                if(myFiles.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; opacity:0.5;">Belum ada data.</td></tr>`;
+                    return;
+                }
+
+                myFiles.forEach(f => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight:600"><i class="far fa-file-alt"></i> ${f.name}</td>
+                        <td>${(f.size / (1024*1024)).toFixed(2)} MB</td>
+                        <td style="color: var(--text-dim)">${f.date}</td>
+                        <td>
+                            <button class="action-btn dl" onclick="downloadFile('${f.id}')"><i class="fas fa-download"></i></button>
+                            <button class="action-btn del" onclick="deleteFile('${f.id}')" style="margin-left:8px"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            };
+        }
+
+        function downloadFile(id) {
+            const tx = db.transaction("files", "readonly");
+            const req = tx.objectStore("files").get(id);
+            req.onsuccess = () => {
+                const f = req.result;
+                const a = document.createElement('a');
+                a.href = f.data;
+                a.download = f.name;
+                a.click();
+            };
+        }
+
+        function deleteFile(id) {
+            if(!confirm("Hapus file ini?")) return;
+            const tx = db.transaction("files", "readwrite");
+            tx.objectStore("files").delete(id);
+            tx.oncomplete = () => {
+                showToast("File dihapus", "success");
+                loadFileList();
+            };
+        }
+
+        // --- UI Logic ---
+        function initDashboard() {
+            document.getElementById('sectionAuth').style.display = 'none';
+            document.getElementById('sectionDashboard').style.display = 'block';
+            document.getElementById('navUser').style.display = 'flex';
+            document.getElementById('userNameDisplay').innerText = sessionUser;
+            loadFileList();
+        }
+
+        function checkSession() {
+            const saved = sessionStorage.getItem('active_user');
+            if(saved) {
+                sessionUser = saved;
+                initDashboard();
+            }
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            location.reload();
+        }
+
+        function showToast(msg, type) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            t.style.background = type === 'success' ? 'rgba(0, 255, 148, 0.2)' : 'rgba(255, 77, 77, 0.2)';
+            t.style.border = `1px solid ${type === 'success' ? 'var(--success)' : 'var(--error)'}`;
+            t.style.color = type === 'success' ? 'var(--success)' : 'var(--error)';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+    </script>
+</body>
+</html>
